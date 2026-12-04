@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Vault | Link Locker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, magenta 50%, red 70%);
+            color: #fff;
+          font-weight: bold;
+            overflow-x: hidden;
+        }
+
+        /* Full Screen Container - 100% Width & Height with Zero Outer Gap */
+        .full-page-wrapper {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 20px;
+            background: none;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+
+        /* Inner Content Box so inputs stay clean and readable on huge PC screens */
+        .content-box {
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.45s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Icon Header */
+        .icon-wrapper {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+        }
+
+        .icon-wrapper svg {
+            width: 34px;
+            height: 34px;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+          font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+          
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+          font-weight: bold;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            color: #000;
+            font-size: 16px;
+            transition: all 0.25s ease;
+          font-weight: bold;
+        }
+
+        input[type="password"], #target-password, #input-password {
+            padding-right: 48px;
+        }
+
+        input::placeholder {
+            color: black;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: white;
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+            background: black;
+          color: white;
+          font-weight: bold;
+        }
+
+        /* Eye Toggle Button */
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: black;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+        }
+
+        .toggle-pass:hover {
+            color: black;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, red 0%, yellow 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            margin-top: 8px;
+          font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.55);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Generator Result Box */
+        .result-box {
+            margin-top: 22px;
+            padding: 16px;
+            background: YELLOW;
+            border: 1px solid black;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            width: 100%;
+        }
+
+        .copy-status {
+            color: black;
+            font-weight: 600;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 10px;
+          font-weight: bold;
+        }
+
+        .share-url {
+            background: blue;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 13px;
+            color: white;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            max-height: 90px;
+            overflow-y: auto;
+          font-weight: bold;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: black;
+            text-align: center;
+        }
+
+        /* Error Message & Shake Animation */
+        .error-box {
+            margin-top: 18px;
+            padding: 14px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 10px;
+            color: #fca5a5;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+            width: 100%;
+        }
+
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .footer-badge {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 13px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            .full-page-wrapper {
+                padding: 20px 18px;
+            }
+            h2 {
+                font-size: 23px;
+            }
+            .subtitle {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="full-page-wrapper">
+    <div class="content-box" id="main-box">
+        <!-- Panel 1: Generator Panel -->
+        <div id="create-panel" style="display: none;">
+            <div class="icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+            </div>
+            <h2>Create Protected Link</h2>
+            <p class="subtitle">Encrypt your destination URL with a custom password.</p>
+            
+            <div class="form-group">
+                <label for="target-url">Destination URL</label>
+                <input type="text" id="target-url" placeholder="https://example.com" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label for="target-password">Set Access Password</label>
+                <div class="input-wrapper">
+                    <input type="password" id="target-password" placeholder="Enter secret password">
+                    <button type="button" class="toggle-pass" onclick="toggleVisibility('target-password')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn-primary" onclick="generateLink()">Generate & Auto-Copy Link</button>
+
+            <div class="result-box" id="result-box">
+                <div class="copy-status">✔ Link Generated & Copied to Clipboard!</div>
+                <div class="share-url" id="generated-url"></div>
+                
+            </div>
+        </div>
+
+        <!-- Panel 2: Full-Page Unlock Panel -->
+        <div id="unlock-panel" style="display: none;">
+            <div class="icon-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2>Restricted Access</h2>
+            <p class="subtitle">This link is end-to-end password protected.<br>Please enter the password to continue.</p>
+            
+            <div class="form-group">
+                <label for="input-password">Security Password</label>
+                <div class="input-wrapper">
+                    <input type="password" id="input-password" placeholder="Please enter your password here" onkeypress="handleEnter(event)">
+                    <button type="button" class="toggle-pass" onclick="toggleVisibility('input-password')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn-primary" id="unlock-btn" onclick="verifyPassword()">Unlock Destination</button>
+            
+            <div id="error-msg" class="error-box">
+                ⚠️ Incorrect password. Access denied.
+            </div>
+
+            <div class="footer-badge">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Protected Link Gate
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let encryptedData = "";
+
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        encryptedData = urlParams.get('p');
+
+        if (encryptedData) {
+            document.getElementById('unlock-panel').style.display = 'block';
+        } else {
+            document.getElementById('create-panel').style.display = 'block';
+        }
+    };
+
+    function toggleVisibility(inputId) {
+        const input = document.getElementById(inputId);
+        input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function handleEnter(event) {
+        if (event.key === "Enter") {
+            verifyPassword();
+        }
+    }
+
+    function generateLink() {
+        let url = document.getElementById('target-url').value.trim();
+        const password = document.getElementById('target-password').value.trim();
+
+        if (!url || !password) {
+            alert("Please fill in both the URL and Password fields!");
+            return;
+        }
+
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+        }
+
+        const dataToEncode = JSON.stringify({ u: url, p: password });
+        const encoded = btoa(unescape(encodeURIComponent(dataToEncode)));
+
+        const currentCleanUrl = window.location.href.split('?')[0];
+        const finalUrl = currentCleanUrl + "?p=" + encoded;
+
+        document.getElementById('generated-url').innerText = finalUrl;
+        document.getElementById('result-box').style.display = 'block';
+
+        autoCopyToClipboard(finalUrl);
+    }
+
+    function verifyPassword() {
+        const inputPass = document.getElementById('input-password').value;
+        const errorMsg = document.getElementById('error-msg');
+        const box = document.getElementById('main-box');
+        const btn = document.getElementById('unlock-btn');
+
+        try {
+            const decodedData = JSON.parse(decodeURIComponent(escape(atob(encryptedData))));
+            
+            if (inputPass === decodedData.p) {
+                errorMsg.style.display = 'none';
+                btn.innerText = "Unlocking...";
+                btn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+                setTimeout(() => {
+                    window.location.href = decodedData.u;
+                }, 400);
+            } else {
+                errorMsg.style.display = 'block';
+                box.classList.remove('shake');
+                void box.offsetWidth;
+                box.classList.add('shake');
+            }
+        } catch (e) {
+            alert("Invalid or corrupted link!");
+        }
+    }
+
+    function autoCopyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(err => console.error(err));
+        } else {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+        }
+    }
+</script>
+
+</body>
+</html>
